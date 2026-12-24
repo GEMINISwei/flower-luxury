@@ -40,6 +40,7 @@ pytestmark = pytest.mark.integration
 ROWS = 2
 #: 依型別產生的值不符合約束 (CHECK、特定格式) 時, 在這裡指定: "資料表.欄位" → 每一筆的值。
 SAMPLE_VALUES: dict[str, tuple[Any, Any]] = {}
+SAMPLE_VALUES["products.status"] = ("not_acquired", "sold")
 
 
 def sample_value(connection: Connection, column: Column[Any], row: int) -> Any:
