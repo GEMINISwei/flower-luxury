@@ -7,7 +7,14 @@ import pytest
 
 from modules.users import router
 from shared.rate_limit import RateLimiter
-from tests.helpers import PASSWORD, admin_headers, create_admin, create_user, login
+from tests.helpers import (
+    PASSWORD,
+    admin_headers,
+    create_admin,
+    create_role,
+    create_user,
+    login,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -31,6 +38,23 @@ async def test_me_lists_every_permission_for_the_super_admin(client):
     me = (await client.get("/api/users/me", headers=await admin_headers(client))).json()
     assert me["username"] == "admin"
     assert me["permissions"] == ["*", "users:read", "users:write", "roles:read", "roles:write"]
+
+
+async def test_me_lists_the_roles_of_the_account(client):
+    admin = await admin_headers(client)
+    active = await create_role(client, admin, "店長", [])
+    retired = await create_role(client, admin, "會計", [])
+    await create_user(client, admin, "mei", [active["id"], retired["id"]])
+    await client.post(f"/api/roles/{retired['id']}/disable", headers=admin)
+
+    me = (await client.get("/api/users/me", headers=await login(client, "mei"))).json()
+
+    assert {(role["name"], role["code"], role["is_disabled"]) for role in me["roles"]} == {
+        ("店長", None, False),
+        ("會計", None, True),
+    }
+    system = (await client.get("/api/users/me", headers=admin)).json()["roles"]
+    assert [role["code"] for role in system] == ["super_admin"]
 
 
 async def test_logout_revokes_every_token_of_that_account_only(client):

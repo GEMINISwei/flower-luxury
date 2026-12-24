@@ -74,9 +74,10 @@ class UserInfo(BaseModel):
 
 
 class Me(BaseModel):
-    """目前登入者。`permissions` 是所有角色合起來的完整集合。"""
+    """目前登入者。`permissions` 是所有未停用的角色合起來的完整集合。"""
 
     id: uuid.UUID
     username: str
     nickname: str
+    roles: list[RoleRef]
     permissions: list[Permission]

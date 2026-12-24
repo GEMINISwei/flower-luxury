@@ -4,6 +4,7 @@
 """
 
 from app.permissions import Permission
+from modules.roles.public import get_roles
 from shared.audit import audit
 from shared.auth import passwords
 from shared.auth.identity import Identity
@@ -19,7 +20,7 @@ from .errors import (
     PASSWORD_CHANGED_CONCURRENTLY,
     USER_NOT_FOUND,
 )
-from .schema import LoginRequest, Me, PasswordChange, ProfileUpdate, Token
+from .schema import LoginRequest, Me, PasswordChange, ProfileUpdate, RoleRef, Token
 
 
 async def login(data: LoginRequest) -> Token:
@@ -42,13 +43,18 @@ async def login(data: LoginRequest) -> Token:
     return Token(access_token=create_token(user.id, user.auth_version))
 
 
-def me(identity: Identity, catalog: PermissionCatalog) -> Me:
+async def me(identity: Identity, catalog: PermissionCatalog) -> Me:
+    user = found(await repository.get(identity.id), USER_NOT_FOUND)
     # 超級管理者列出全部權限: 前端只比對字串, 不必另外認得萬用權限。
     names = [WILDCARD, *catalog.known()] if identity.can(WILDCARD) else sorted(identity.permissions)
     return Me(
         id=identity.id,
         username=identity.username,
         nickname=identity.nickname,
+        roles=[
+            RoleRef(id=role.id, name=role.name, code=role.code, is_disabled=role.is_disabled)
+            for role in await get_roles(user.role_ids)
+        ],
         permissions=[Permission(name) for name in names],
     )
 

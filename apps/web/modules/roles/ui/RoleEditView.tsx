@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { Button, Form, FormPageShell, NotifyList, useActionSubmit, useNotify } from "@/shared/ui"
+import { Save } from "lucide-react"
+import { Form, FormPageShell, ICON_SIZE, NotifyList, useActionSubmit, useNotify } from "@/shared/ui"
 import { useT } from "@/shared/i18n/context"
 import { rolesMessages } from "../i18n"
 import { getRoleDisplayName } from "../constants"
@@ -48,11 +49,16 @@ export default function RoleEditView({ role, permissionOptions, canWrite }: Role
       subtitle={getRoleDisplayName(role, t)}
       backHref={ROLES_PATH}
       backLabel={t("backToList")}
-      actions={readOnly ? null : (
-        <Button type="submit" disabled={isPending} form="role-edit-form">
-          {isPending ? t("saving") : t("save")}
-        </Button>
-      )}
+      actions={[
+        !readOnly && {
+          label: isPending ? t("saving") : t("save"),
+          icon: <Save size={ICON_SIZE.md} />,
+          primary: true,
+          type: "submit",
+          form: "role-edit-form",
+          disabled: isPending,
+        },
+      ]}
     >
       <Form id="role-edit-form" onSubmit={handleSubmit}>
         <PermissionChecklist

@@ -10,12 +10,7 @@ async function edges(locator: Locator) {
 // 位置與推移方向只寫在 CSS, 元件測試 (jsdom) 看不到版面。
 test("通知在桌面右下角往上推，在手機上方往下推且不蓋住對話框", { tag: "@mobile" }, async ({ page, isMobile }) => {
   await page.goto("/admin/users")
-  if (isMobile) {
-    await page.locator("header").getByRole("button", { name: "操作選單" }).click()
-    await page.getByRole("menuitem", { name: "新增使用者" }).click()
-  } else {
-    await page.getByRole("button", { name: "新增使用者" }).click()
-  }
+  await page.getByRole("button", { name: "新增使用者" }).click()
 
   // 帳號已經存在: 每送出一次就跳一則失敗通知, 對話框留著。
   const dialog = page.getByRole("dialog")
