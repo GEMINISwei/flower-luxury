@@ -10,7 +10,7 @@
            max(var(--space-6), env(safe-area-inset-right))
            max(var(--space-6), env(safe-area-inset-bottom))
            max(var(--space-6), env(safe-area-inset-left));
-  background: var(--color-surface-sunken);
+  background: linear-gradient(var(--color-bg-app), var(--color-surface-sunken));
 }
 
 .card {
@@ -25,14 +25,42 @@
   align-items: center;
 }
 
-/* ---- App name heading ---- */
-.appName {
-  font-family: var(--font-sans);
-  font-weight: var(--fw-bold);
-  font-size: var(--fs-h1);
-  letter-spacing: var(--ls-heading);
-  color: var(--color-text-display);
+/* ---- 品牌 ---- */
+.emblem {
+  width: var(--size-brand-mark-lg);
+  height: var(--size-brand-mark-lg);
+  object-fit: contain;
   margin-bottom: var(--space-2);
+}
+
+.appName {
+  max-width: 100%;
+  /* 字距只加在字的右邊, 左邊補一樣寬才會置中。 */
+  padding-left: var(--ls-wordmark);
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-brand);
+  letter-spacing: var(--ls-wordmark);
+  color: var(--color-text-display);
+}
+
+.brandDivider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(var(--layout-sidebar-width), 100%);
+  margin: var(--space-5) 0 var(--space-4);
+  color: var(--color-primary);
+}
+
+.brandDivider::before,
+.brandDivider::after {
+  content: "";
+  flex: 1;
+  height: var(--border-width-hairline);
+  background: linear-gradient(90deg, transparent, var(--color-border-brand), transparent);
 }
 
 /* ---- Form fields ---- */
@@ -101,5 +129,12 @@
     margin-block: auto;
     padding: var(--space-8) var(--space-5) var(--space-6);
     border-radius: var(--radius-lg);
+  }
+
+  .appName { font-size: var(--fs-h1); }
+
+  .emblem {
+    width: var(--size-brand-mark-md);
+    height: var(--size-brand-mark-md);
   }
 }

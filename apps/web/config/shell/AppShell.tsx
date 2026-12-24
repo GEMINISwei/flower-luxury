@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Fragment, useTransition } from "react"
@@ -120,6 +121,7 @@ export default function AppShell({
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div className={styles.sidebarLogo}>
+          <Image src="/logo.png" alt="" width={150} height={150} className={styles.emblem} />
           <span className={styles.sidebarWordmark}>{systemName}</span>
           {/* 切換區域收進頭像選單之後, 這是唯一一眼看得出「現在在後台」的地方。 */}
           {area === "admin" && <span className={styles.areaBadge}>{t("adminAreaBadge")}</span>}

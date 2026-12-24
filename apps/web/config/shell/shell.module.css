@@ -37,8 +37,15 @@
   left: var(--space-6);
   right: var(--space-6);
   bottom: 0;
-  height: 1px;
-  background: var(--color-border-subtle);
+  height: var(--border-width-hairline);
+  background: linear-gradient(90deg, transparent, var(--color-border-brand), transparent);
+}
+
+.emblem {
+  width: var(--size-brand-mark-sm);
+  height: var(--size-brand-mark-sm);
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .areaBadge {
@@ -53,11 +60,13 @@
 }
 
 .sidebarWordmark {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-weight: var(--fw-bold);
   font-size: var(--fs-h3);
-  letter-spacing: var(--ls-label);
+  letter-spacing: var(--ls-wordmark);
   color: var(--color-text-display);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .bottomNavigation {
