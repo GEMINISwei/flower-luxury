@@ -30,6 +30,8 @@ type FilterDialogProps = {
   onClose: () => void
   fields: FilterField[]
   initialValues: Record<string, string>
+  /** 套用時收到實際採用的條件 (去掉空白與沒填的)。 */
+  onApply?: (values: Record<string, string>) => void
 }
 
 export default function FilterDialog({
@@ -38,6 +40,7 @@ export default function FilterDialog({
   onClose,
   fields,
   initialValues,
+  onApply,
 }: FilterDialogProps) {
   const t = useT(uiMessages)
   const router = useRouter()
@@ -65,6 +68,7 @@ export default function FilterDialog({
     }
 
     const query = params.toString()
+    onApply?.(Object.fromEntries(params))
     router.push(query ? `${pathname}?${query}` : pathname)
     onClose()
   }

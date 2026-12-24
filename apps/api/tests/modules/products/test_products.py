@@ -69,7 +69,7 @@ async def test_creating_a_product_assigns_a_sku_and_records_who_did_it(client):
 
 def test_sku_uses_the_date_in_taipei(monkeypatch):
     monkeypatch.setattr(service, "utc_now", lambda: datetime(2026, 10, 27, 16, 1, tzinfo=UTC))
-    monkeypatch.setattr(service.secrets, "choice", lambda _: "A")
+    monkeypatch.setattr("secrets.choice", lambda _: "A")
     assert service.generate_sku() == "LX20261028AAAAA"
 
 
@@ -91,7 +91,7 @@ async def test_invalid_fields_are_rejected(client, field, value):
     brand = await create_brand(client, headers)
 
     response = await client.post(
-        "/api/products", headers=headers, json=form(brand, **{field: value})
+        "/api/products", headers=headers, json={**form(brand), field: value}
     )
 
     assert response.status_code == 422
@@ -163,9 +163,7 @@ async def test_an_inactive_brand_is_only_allowed_on_products_that_already_use_it
     await client.put(f"/api/brands/{brand}", headers=headers, json=inactive)
 
     created = await client.post("/api/products", headers=headers, json=form(brand))
-    switched = await client.put(
-        f"/api/products/{another['id']}", headers=headers, json=form(brand)
-    )
+    switched = await client.put(f"/api/products/{another['id']}", headers=headers, json=form(brand))
     kept = await client.put(
         f"/api/products/{product['id']}", headers=headers, json=form(brand, name="Updated")
     )

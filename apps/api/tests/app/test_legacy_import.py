@@ -163,10 +163,14 @@ async def test_products_keep_their_links_and_deleted_ones_are_not_lost(legacy):
         " FROM products p JOIN brands b ON b.id = p.brand_id ORDER BY p.sku"
     )
     assert products == [
-        (SOLD, "LX20261021ABCDE", "Dior", "sold", PHOTO, 3000, STAFF)
-        + ("2026-10-20 16:01:59+00", None),
-        (DELETED, "LX20261021FGHIJ", "香奈兒", "not_acquired", None, 0, STAFF)
-        + ("2026-10-21 00:00:00+00", "2026-10-23 00:00:00+00"),
+        (
+            *(SOLD, "LX20261021ABCDE", "Dior", "sold", PHOTO, 3000, STAFF),
+            *("2026-10-20 16:01:59+00", None),
+        ),
+        (
+            *(DELETED, "LX20261021FGHIJ", "香奈兒", "not_acquired", None, 0, STAFF),
+            *("2026-10-21 00:00:00+00", "2026-10-23 00:00:00+00"),
+        ),
     ]
     assert await rows(
         "SELECT product_id::text, from_status, to_status, action, operator_name, changed_at::text"

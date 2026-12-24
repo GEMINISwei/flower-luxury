@@ -37,12 +37,47 @@ class TableCopy:
     name: str
     #: 原樣複製的欄位。
     columns: tuple[str, ...]
+    #: 共同欄位以外的時間欄位, 一樣從不帶時區的 UTC 轉換。
+    timestamps: tuple[str, ...] = ()
 
 
 #: 順序就是匯入的順序: 被參照的資料表排在前面。
 TABLES = (
     TableCopy("brands", ("name", "is_active")),
     TableCopy("vendors", ("name", "note", "is_active", "has_quotes")),
+    TableCopy(
+        "products",
+        (
+            "sku",
+            "name",
+            "brand_id",
+            "category",
+            "model_name",
+            "serial_number",
+            "color",
+            "year",
+            "cost_price",
+            "internal_note",
+            "status",
+            "main_photo_id",
+            "created_by",
+            "updated_by",
+        ),
+        timestamps=("deleted_at",),
+    ),
+    TableCopy(
+        "product_status_history",
+        (
+            "product_id",
+            "from_status",
+            "to_status",
+            "action",
+            "reason",
+            "changed_by",
+            "operator_name",
+        ),
+        timestamps=("changed_at",),
+    ),
 )
 
 #: 每張資料表都有的欄位 → 從舊資料表取值的 SQL。沒更新過的資料舊版是 NULL, 用建立時間。
@@ -68,7 +103,7 @@ async def _check_columns(item: TableCopy) -> None:
             )
         )
     )
-    handled = {*_COMMON, *item.columns}
+    handled = {*_COMMON, *item.columns, *item.timestamps}
     if actual != handled:
         raise LegacyImportError(
             f"舊資料表 {item.name} 的欄位與預期不同: "
@@ -78,7 +113,11 @@ async def _check_columns(item: TableCopy) -> None:
 
 async def _copy(item: TableCopy) -> int:
     await _check_columns(item)
-    values = {**_COMMON, **{name: name for name in item.columns}}
+    values = {
+        **_COMMON,
+        **{name: name for name in item.columns},
+        **{name: f"{name} AT TIME ZONE 'UTC'" for name in item.timestamps},
+    }
     fields: list[ColumnElement[Any]] = [
         literal_column(sql).label(name) for name, sql in values.items()
     ]
