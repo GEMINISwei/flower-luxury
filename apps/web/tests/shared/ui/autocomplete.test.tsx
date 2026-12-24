@@ -84,6 +84,29 @@ describe("AutocompleteInput", () => {
     expect(screen.queryByRole("listbox")).toBeNull()
   })
 
+  it("選取之後欄位換成選到的值，不會再查一次把清單打開", async () => {
+    const loadOptions = vi.fn().mockResolvedValue(["Black"])
+    const { view, input } = setup(loadOptions)
+    fireEvent.focus(input)
+    await settle()
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Black" }))
+    view.rerender(<AutocompleteInput label="型號" value="Black" onChange={vi.fn()}
+      loadOptions={loadOptions} />)
+    await settle()
+    expect(loadOptions).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("listbox")).toBeNull()
+  })
+
+  it("往上鍵從第一個繞到最後一個", async () => {
+    const { input, onChange } = setup(vi.fn().mockResolvedValue(["Black", "Blue"]))
+    fireEvent.focus(input)
+    await settle()
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    fireEvent.keyDown(input, { key: "ArrowUp" })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onChange).toHaveBeenCalledWith("Blue")
+  })
+
   it("沒有符合的值時不顯示清單，仍可自由輸入", async () => {
     const { input, onChange } = setup(vi.fn().mockResolvedValue([]))
     fireEvent.focus(input)

@@ -42,6 +42,24 @@ it("頁首圖示保留名稱停用狀態與表單送出", async () => {
   expect(submit).toHaveBeenCalledOnce()
 })
 
+it("收進選單的送出按鈕仍然送出它指定的表單", async () => {
+  const submit = vi.fn()
+  render(<>
+    <PageHeader title="設定" actions={[
+      { label: "重整", icon: <RefreshCw />, refresh: true, onClick: vi.fn() },
+      { label: "建檔", icon: <Check />, primary: true, onClick: vi.fn() },
+      { label: "儲存設定", icon: <Save />, type: "submit", form: "overflow-form" },
+      { label: "刪除", icon: <Trash2 />, onClick: vi.fn() },
+    ]} />
+    <form id="overflow-form" onSubmit={(event) => { event.preventDefault(); submit() }} />
+  </>)
+
+  await userEvent.click(screen.getByRole("button", { name: "操作選單" }))
+  await userEvent.click(screen.getByRole("menuitem", { name: "儲存設定" }))
+
+  expect(submit).toHaveBeenCalledOnce()
+})
+
 it("手機 Header 操作面板保留停用狀態並關閉後執行操作", async () => {
   const blocked = vi.fn()
   const reload = vi.fn()
