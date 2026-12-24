@@ -1,7 +1,26 @@
-# Project Foundation
+# Flower Luxury
 
-FastAPI + Next.js 的全端系統骨架：登入、使用者與角色權限、背景任務與排程、中英雙語都已經接好，
-新功能以「模組」為單位加進來。設計的優先順序是**上線後好維護、出問題好查**。
+Flower Luxury 是供精品團隊使用的商品與交易管理系統，讓店長與員工在同一個地方整理商品、照片、廠商報價與成交記錄。
+從商品建檔、詢價比較到成交與退回，每件商品都有可追溯的操作歷程，方便團隊掌握目前狀態與過去交易。
+
+團隊共用品牌、廠商、商品與交易資料，方便接手與協作。不提供不同店家之間的資料隔離。
+
+## 功能
+
+正在從舊版移植到這份骨架，「待移植」的還不能用。
+
+| 功能 | 可以做什麼 | 狀態 |
+|---|---|---|
+| 帳號與權限 | 登入、使用者管理、角色權限、個人設定 | 可用 |
+| 介面 | 繁體中文與英文；電腦與手機版面 | 可用 |
+| 店長註冊 | 以店長管理的註冊碼自行註冊店長帳號 | 待移植 |
+| 品牌與廠商 | 維護團隊共用名單，廠商分臺灣與中國 | 待移植 |
+| 商品管理 | 名稱、品牌、分類、成本、序號、顏色與年份，固定的商品編號（SKU），搜尋與篩選 | 待移植 |
+| 商品照片 | 上傳與預覽、設定主圖、下載原始照片 | 待移植 |
+| 詢價與成交 | 保存各廠商的報價與匯率，成交時留下當時的廠商、報價、匯率、成本與利潤；可退回再成交 | 待移植 |
+| 操作歷程 | 商品建立、成交與退回的操作人與時間 | 待移植 |
+| LINE 收件 | 從 LINE 群組收集商品訊息與照片，整理成商品暫存供審核 | 待移植 |
+| AI 預填 | 依收到的文字預填商品暫存的欄位 | 待移植 |
 
 ## 快速開始
 
@@ -14,19 +33,7 @@ make start      # 啟動整套服務，第一次會建置映像檔
 make db superuser   # 建立第一個超級管理者
 ```
 
-打開 `http://localhost:3000`。其餘指令見 `make help`。
-
-## 包含什麼
-
-| | |
-|---|---|
-| 後端 | Python 3.15、FastAPI、SQLAlchemy 2.1（async）、Alembic、PostgreSQL 18 |
-| 前端 | Node 26、Next.js 16、React 19、TypeScript、CSS Modules |
-| 功能 | 登入與登入狀態撤銷、使用者管理、角色權限（後台可分權）、個人設定、登入限流 |
-| 背景任務 | worker 容器、PostgreSQL 佇列、cron 排程、失敗重試 |
-| 排查 | 結構化 log、貫穿各層的 request id、錯誤代碼、AUDIT 資料表、`make doctor` |
-| 契約 | 後端產生 OpenAPI → 前端型別；端點、權限、語系寫錯都是編譯錯誤 |
-| 維運 | Docker Compose、依 GitHub environment 部署、備份與還原 |
+打開 `http://localhost:<SYSTEM_PORT>`（`.env` 的值，預設 3000）。其餘指令見 `make help`。
 
 ## 架構
 
@@ -64,15 +71,3 @@ flowchart LR
 | [`docs/foundation/hooks-and-skills.md`](docs/foundation/hooks-and-skills.md) | agent 的 hooks 與 skills |
 | [`docs/foundation/decisions.md`](docs/foundation/decisions.md) | 刻意不採用主流做法的地方與理由 |
 | [`docs/project/`](docs/project/README.md) | 用這份骨架建立的專案自己的文件與決定 |
-
-## 用這份骨架開新專案
-
-1. 在 GitHub 用 **Use this template**（或複製這份目錄後 `git init`），先不改檔案，`make init dev`。
-2. 把 `make init dev` 產生的 `.foundation.json` commit 進去：它記下專案是從 foundation 的哪個 commit 開始的，
-   之後才能同步更新。沒有產生時照它的提示處理（[說明](docs/foundation/workflow.md#同步紀錄)）。
-
-3. 改寫這份 README、[`LICENSE`](LICENSE) 與 `.env.example` 的預設名稱。
-4. 照 [`docs/foundation/workflow.md`](docs/foundation/workflow.md#github-設定) 設定 GitHub（squash merge、`main` 的 ruleset）。
-5. 照 [`docs/foundation/hooks-and-skills.md`](docs/foundation/hooks-and-skills.md#啟用) 啟用要用的 AI agent。少了這一步 hook 不會生效，也不會報錯。
-6. 在 `apps/web/app/theme.css` 覆寫設計變數決定外觀。
-7. 照 [`docs/foundation/new-module.md`](docs/foundation/new-module.md) 加入第一個模組。
