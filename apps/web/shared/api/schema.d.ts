@@ -4,6 +4,48 @@
  */
 
 export interface paths {
+    "/api/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Brands
+         * @description 依名稱排序的完整清單。
+         */
+        get: operations["list_brands_api_brands_get"];
+        put?: never;
+        /** Create Brand */
+        post: operations["create_brand_api_brands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/brands/{brand_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Brand */
+        put: operations["update_brand_api_brands__brand_id__put"];
+        post?: never;
+        /**
+         * Delete Brand
+         * @description 沒被引用的會刪除, 被引用的改為停用 (回傳的 `in_use` 是 true)。
+         */
+        delete: operations["delete_brand_api_brands__brand_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/roles": {
         parameters: {
             query?: never;
@@ -274,10 +316,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Vendors
+         * @description 依名稱排序的完整清單。
+         */
+        get: operations["list_vendors_api_vendors_get"];
+        put?: never;
+        /** Create Vendor */
+        post: operations["create_vendor_api_vendors_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vendors/{vendor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Vendor */
+        put: operations["update_vendor_api_vendors__vendor_id__put"];
+        post?: never;
+        /**
+         * Delete Vendor
+         * @description 沒有詢價過的會刪除, 詢價過的改為停用 (回傳的 `has_quotes` 是 true)。
+         */
+        delete: operations["delete_vendor_api_vendors__vendor_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BrandCreate */
+        BrandCreate: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * BrandInfo
+         * @description 品牌。`in_use` 是有沒有其他資料引用它, 有的話刪除只會停用。
+         */
+        BrandInfo: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** In Use */
+            in_use: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
+        /** BrandUpdate */
+        BrandUpdate: {
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
         /**
          * ErrorBody
          * @description 所有錯誤回應共用的格式。
@@ -305,6 +418,11 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ItemList[BrandInfo] */
+        ItemList_BrandInfo_: {
+            /** Items */
+            items: components["schemas"]["BrandInfo"][];
+        };
         /** ItemList[PermissionOption] */
         ItemList_PermissionOption_: {
             /** Items */
@@ -314,6 +432,11 @@ export interface components {
         ItemList_RoleInfo_: {
             /** Items */
             items: components["schemas"]["RoleInfo"][];
+        };
+        /** ItemList[VendorInfo] */
+        ItemList_VendorInfo_: {
+            /** Items */
+            items: components["schemas"]["VendorInfo"][];
         };
         /**
          * Language
@@ -386,7 +509,7 @@ export interface components {
          * @description 權限。`*` 是超級管理者, 只存在於系統角色。
          * @enum {string}
          */
-        Permission: "*" | "users:read" | "users:write" | "roles:read" | "roles:write";
+        Permission: "*" | "users:read" | "users:write" | "roles:read" | "roles:write" | "brands:read" | "brands:write" | "vendors:read" | "vendors:write";
         /**
          * PermissionOption
          * @description 一個可以指派給角色的權限。畫面依 `category` 分組, 組內顯示 `label`。
@@ -515,6 +638,41 @@ export interface components {
             /** Role Ids */
             role_ids: string[];
         };
+        /** VendorCreate */
+        VendorCreate: {
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * VendorInfo
+         * @description 廠商。`has_quotes` 是曾經有過正式詢價, 有的話刪除只會停用。
+         */
+        VendorInfo: {
+            /** Has Quotes */
+            has_quotes: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+        };
+        /** VendorUpdate */
+        VendorUpdate: {
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -524,6 +682,136 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_brands_api_brands_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_BrandInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_brand_api_brands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_brand_api_brands__brand_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_brand_api_brands__brand_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     list_roles_api_roles_get: {
         parameters: {
             query?: {
@@ -1119,6 +1407,136 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_vendors_api_vendors_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_VendorInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_vendor_api_vendors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_vendor_api_vendors__vendor_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_vendor_api_vendors__vendor_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorInfo"];
+                };
             };
             /** @description Default Response */
             default: {

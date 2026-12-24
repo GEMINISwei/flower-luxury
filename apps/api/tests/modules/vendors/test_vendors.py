@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from sqlalchemy import text
 
@@ -7,16 +9,17 @@ from tests.helpers import admin_headers
 pytestmark = pytest.mark.integration
 
 
-async def create(client, headers, name: str, note: str | None = None) -> dict:
-    response = await client.post(
-        "/api/vendors", headers=headers, json={"name": name, "note": note}
-    )
+async def create(client, headers, name: str, note: str | None = None) -> dict[str, Any]:
+    response = await client.post("/api/vendors", headers=headers, json={"name": name, "note": note})
     assert response.status_code == 201, response.text
-    return response.json()
+    body: dict[str, Any] = response.json()
+    return body
 
 
-async def items(client, headers, **params) -> list[dict]:
-    return (await client.get("/api/vendors", headers=headers, params=params)).json()["items"]
+async def items(client, headers, **params) -> list[dict[str, Any]]:
+    response = await client.get("/api/vendors", headers=headers, params=params)
+    found: list[dict[str, Any]] = response.json()["items"]
+    return found
 
 
 async def test_names_are_trimmed_unique_ignoring_case_and_sorted(client):

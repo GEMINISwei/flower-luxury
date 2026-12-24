@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import AsyncIterator
+from typing import Any
 
 import pytest
 from sqlalchemy import Column, ForeignKey, Integer, Table, Uuid, insert
@@ -11,10 +12,11 @@ from tests.helpers import admin_headers
 pytestmark = pytest.mark.integration
 
 
-async def create(client, headers, name: str) -> dict:
+async def create(client, headers, name: str) -> dict[str, Any]:
     response = await client.post("/api/brands", headers=headers, json={"name": name})
     assert response.status_code == 201, response.text
-    return response.json()
+    body: dict[str, Any] = response.json()
+    return body
 
 
 async def names(client, headers, **params) -> list[str]:
@@ -89,9 +91,7 @@ async def test_deleting_a_referenced_brand_deactivates_it(client, references):
     headers = await admin_headers(client)
     brand = await create(client, headers, "Dior")
     async with engine().begin() as connection:
-        await connection.execute(
-            insert(references).values(id=1, brand_id=uuid.UUID(brand["id"]))
-        )
+        await connection.execute(insert(references).values(id=1, brand_id=uuid.UUID(brand["id"])))
     listed = (await client.get("/api/brands", headers=headers)).json()["items"]
     assert listed[0]["in_use"] is True
 

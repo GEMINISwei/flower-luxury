@@ -1,6 +1,7 @@
 """舊版資料的轉換: 舊資料表放在 `legacy` schema, 欄位照舊版最後一版的結構。"""
 
 from collections.abc import AsyncIterator
+from typing import Any
 
 import pytest
 from sqlalchemy import text
@@ -33,16 +34,18 @@ async def legacy(db_ready: None) -> AsyncIterator[None]:
         await connection.execute(
             text(
                 "INSERT INTO legacy.brands (id, name, is_active, created_at, updated_at) VALUES"
-                f" ('{BRAND}', 'Dior', true, '2026-10-20 16:01:59.123456', '2026-11-01 00:00:00'),"
-                f" ('{RETIRED}', '香奈兒', false, '2026-10-21 00:00:00', NULL)"
-            )
+                " (:brand, 'Dior', true, '2026-10-20 16:01:59.123456', '2026-11-01 00:00:00'),"
+                " (:retired, '香奈兒', false, '2026-10-21 00:00:00', NULL)"
+            ),
+            {"brand": BRAND, "retired": RETIRED},
         )
         await connection.execute(
             text(
                 "INSERT INTO legacy.vendors"
                 " (id, name, note, is_active, has_quotes, created_at, updated_at) VALUES"
-                f" ('{VENDOR}', 'Buyer', '備註', true, true, '2026-10-22 00:00:00', NULL)"
-            )
+                " (:vendor, 'Buyer', '備註', true, true, '2026-10-22 00:00:00', NULL)"
+            ),
+            {"vendor": VENDOR},
         )
     yield
     async with engine().begin() as connection:
@@ -55,7 +58,7 @@ async def run_import() -> dict[str, int]:
         return await import_legacy()
 
 
-async def rows(sql: str) -> list[tuple]:
+async def rows(sql: str) -> list[tuple[Any, ...]]:
     async with engine().connect() as connection:
         await connection.execute(text("SET LOCAL TIME ZONE 'UTC'"))
         return [tuple(row) for row in await connection.execute(text(sql))]
