@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 套用 Flower 的品牌外觀：米色淺色主題、Logo、favicon 與 PWA 圖示；登入頁與側欄顯示 Logo，登入頁標題改為系統名稱。
+
 ## [0.0.0]
 
 - 專案初始化：FastAPI + Next.js 全端骨架，含登入、使用者與角色權限、背景任務與排程、中英雙語。
