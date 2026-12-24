@@ -54,7 +54,7 @@ async def login(data: LoginRequest) -> Token:
 async def get_me(
     identity: Current, catalog: Annotated[PermissionCatalog, Depends(get_catalog)]
 ) -> Me:
-    return account.me(identity, catalog)
+    return await account.me(identity, catalog)
 
 
 @router.patch("/me", status_code=204)

@@ -1,16 +1,16 @@
 "use client"
 
 import Link from "next/link"
+import type { ComponentProps } from "react"
 import { ChevronLeft } from "lucide-react"
 import { Container } from "../primitives"
 import { ICON_SIZE } from "../internals"
 import ui from "../styles/page-header.module.css"
 import PageHeader from "./PageHeader"
 
-type FormPageShellProps = {
+type FormPageShellProps = Pick<ComponentProps<typeof PageHeader>, "actions"> & {
   title: string
   subtitle?: string
-  actions: React.ReactNode
   backHref: string
   backLabel: string
   children: React.ReactNode

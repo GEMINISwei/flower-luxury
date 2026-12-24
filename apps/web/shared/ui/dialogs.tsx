@@ -1,7 +1,7 @@
 "use client"
 
 import type { FormEvent, ReactNode } from "react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { useT } from "@/shared/i18n/context"
@@ -18,36 +18,47 @@ type ModalProps = {
   onOpenChange?: (open: boolean) => void
 }
 
-export function Modal({ title, open, children, width, onOpenChange }: ModalProps) {
+export function Modal({ open, ...props }: ModalProps) {
+  return open ? <OpenModal {...props} /> : null
+}
+
+function OpenModal({ title, children, width, onOpenChange }: Omit<ModalProps, "open">) {
   const t = useT(uiMessages)
   const onOpenChangeRef = useRef(onOpenChange)
   const dialogRef = useRef<HTMLElement>(null)
+  const initialFocus = useRef<HTMLElement>(null)
+  // 開啟前的焦點 (通常是觸發的按鈕), 關閉時還回去: 只用鍵盤的人才回得到原本那一列。
+  // 要在第一次 render 就記下: 等到 effect 時, 裡面的 autoFocus 欄位已經把焦點拿走了。
+  const [previousFocus] = useState(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null)
 
   useEffect(() => { onOpenChangeRef.current = onOpenChange }, [onOpenChange])
   useEffect(() => {
-    if (!open) return
     function handleKeyDown(event: KeyboardEvent) {
+      // 裡面的元件 (例如自動完成的清單) 已經用掉這一下按鍵。
+      if (event.defaultPrevented) return
       if (event.key === "Escape" && !isComposing(event)) onOpenChangeRef.current?.(false)
       if (event.key === "Tab" && dialogRef.current) keepTabInside(dialogRef.current, event)
     }
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [open])
+  }, [])
   useEffect(() => {
-    if (!open) return
-    // 開啟前的焦點 (通常是觸發的按鈕), 關閉時還回去: 只用鍵盤的人才回得到原本那一列。
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const node = dialogRef.current
-    if (node && !node.contains(document.activeElement)) {
-      const target = node.querySelector<HTMLElement>("[autofocus]") ?? node
-      target.focus({ preventScroll: true })
+    if (node) {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && node.contains(active)) initialFocus.current = active
+      else {
+        // Strict Mode 會重跑 effect: 清理還原焦點之後, 要回到第一次選到的欄位。
+        const target = initialFocus.current ?? node.querySelector<HTMLElement>("[autofocus]") ?? node
+        target.focus({ preventScroll: true })
+      }
     }
     return () => {
-      if (previous?.isConnected) previous.focus({ preventScroll: true })
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
     }
-  }, [open])
+  }, [previousFocus])
 
-  if (!open) return null
   // 掛到 body: 外層只要有 `transform`／`filter`／`backdrop-filter` (例如手機版標題列的毛玻璃),
   // 遮罩的 `position: fixed` 就會改以那一層為範圍, 只蓋住那一小塊而且點外面關不掉。
   // 開著的 Modal 都是使用者操作後才出現, 不會在 server 端渲染, 所以可以直接用 document。
@@ -87,14 +98,16 @@ function isComposing(event: KeyboardEvent) {
 /** `aria-modal` 的對話框: Tab 在最後一個 (Shift+Tab 在第一個) 可聚焦元素時繞回另一端, 不跑到背景。 */
 function keepTabInside(container: HTMLElement, event: KeyboardEvent) {
   const focusable = [...container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
+    .filter((element) => element.tabIndex >= 0 && !element.closest("[hidden], [inert]"))
   // 標題列的關閉按鈕一定在, 所以至少有一個可聚焦元素。
   const first = focusable[0]
   const last = focusable[focusable.length - 1]
   const active = document.activeElement
-  if (event.shiftKey && (active === first || active === container)) {
+  const outside = active === container || !container.contains(active)
+  if (event.shiftKey && (outside || active === first)) {
     event.preventDefault()
     last.focus()
-  } else if (!event.shiftKey && active === last) {
+  } else if (!event.shiftKey && (outside || active === last)) {
     event.preventDefault()
     first.focus()
   }

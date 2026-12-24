@@ -330,7 +330,7 @@ export interface components {
         };
         /**
          * Me
-         * @description 目前登入者。`permissions` 是所有角色合起來的完整集合。
+         * @description 目前登入者。`permissions` 是所有未停用的角色合起來的完整集合。
          */
         Me: {
             /**
@@ -342,6 +342,8 @@ export interface components {
             nickname: string;
             /** Permissions */
             permissions: components["schemas"]["Permission"][];
+            /** Roles */
+            roles: components["schemas"]["RoleRef"][];
             /** Username */
             username: string;
         };

@@ -23,6 +23,7 @@ export type MenuItem = {
   label: string
   color?: "default" | "error"
   onClick: () => void
+  disabled?: boolean
 }
 
 type MenuProps = {
@@ -55,10 +56,36 @@ function handleMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>, close: ()
   }
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
   event.preventDefault()
-  const menuItems = [...event.currentTarget.querySelectorAll<HTMLElement>("[role='menuitem']")]
+  const menuItems = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>("[role='menuitem']:not(:disabled)"),
+  ]
+  if (menuItems.length === 0) return
   const current = menuItems.indexOf(document.activeElement as HTMLElement)
   const step = event.key === "ArrowDown" ? 1 : -1
-  menuItems[(current + step + menuItems.length) % menuItems.length]?.focus()
+  // 焦點還在觸發按鈕上時, 往上從最後一個開始。
+  const from = current < 0 && step < 0 ? 0 : current
+  menuItems[(from + step + menuItems.length) % menuItems.length]?.focus()
+}
+
+type MenuItemsProps = { items: MenuItem[]; itemClassName: string; onClose: () => void }
+
+function MenuItems({ items, itemClassName, onClose }: MenuItemsProps) {
+  return items.map((item, index) => (
+    <button
+      key={index}
+      type="button"
+      role="menuitem"
+      disabled={item.disabled}
+      className={cls(itemClassName, item.color === "error" && styles.itemError)}
+      onClick={() => {
+        onClose()
+        item.onClick()
+      }}
+    >
+      {item.icon && <span className={styles.itemIcon}>{item.icon}</span>}
+      {item.label}
+    </button>
+  ))
 }
 
 export default function Menu({
@@ -118,55 +145,53 @@ export default function Menu({
   // `role="menu"` 對輔助科技宣告了方向鍵操作: 開啟時焦點進到第一個項目。
   useEffect(() => {
     if (!open || sheetTitle !== undefined) return
-    listRef.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus()
+    listRef.current?.querySelector<HTMLElement>("[role='menuitem']:not(:disabled)")?.focus()
   }, [open, sheetTitle])
 
   // 項目多半是打開對話框, 對話框關閉時把焦點還給開啟前的元素: 先還給觸發按鈕, 否則會掉到 body。
   const closeAndRestoreFocus = () => { setOpen(false); triggerRef.current?.focus() }
 
-  function renderItems(itemClassName: string | undefined) {
-    return visibleItems.map((item, index) => (
-      <button
-        key={index}
-        type="button"
-        role="menuitem"
-        className={cls(itemClassName, item.color === "error" && styles.itemError)}
-        onClick={() => {
-          closeAndRestoreFocus()
-          item.onClick()
-        }}
-      >
-        {item.icon && <span className={styles.itemIcon}>{item.icon}</span>}
-        {item.label}
-      </button>
-    ))
-  }
-
   if (visibleItems.length === 0) return null
 
   return (
-    <div ref={ref} className={cls(styles.wrapper, fullWidth && styles.wrapperFull)}>
+    <div
+      ref={ref}
+      className={cls(styles.wrapper, fullWidth && styles.wrapperFull)}
+      // 綁在外層: 項目全部停用時焦點留在觸發按鈕, 一樣要能用 Escape 關閉。
+      onKeyDown={(event) => {
+        if (open && sheetTitle === undefined) handleMenuKeyDown(event, closeAndRestoreFocus)
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
         className={triggerClassName ?? styles.trigger}
         onClick={toggleOpen}
         aria-label={triggerLabel}
+        title={triggerLabel}
         aria-haspopup={sheetTitle === undefined ? "menu" : "dialog"}
         aria-expanded={open}
       >
         {trigger}
       </button>
       {open && sheetTitle === undefined && (
-        <div ref={listRef} className={styles.dropdown} role="menu" style={position} onKeyDown={(event) => handleMenuKeyDown(event, closeAndRestoreFocus)}>
-          {renderItems(styles.item)}
+        <div ref={listRef} className={styles.dropdown} role="menu" style={position}>
+          <MenuItems
+            items={visibleItems}
+            itemClassName={styles.item}
+            onClose={closeAndRestoreFocus}
+          />
         </div>
       )}
       {/* 觸發點可能在有 backdrop-filter 的外層 (底部導覽) 裡, 它會變成 fixed 的定位基準, 遮罩就蓋不滿畫面。 */}
       {open && sheetTitle !== undefined && createPortal(
         <Modal title={sheetTitle} open onOpenChange={setOpen}>
           <div className={styles.sheetList} role="menu">
-            {renderItems(cls(styles.item, styles.sheetItem))}
+            <MenuItems
+              items={visibleItems}
+              itemClassName={cls(styles.item, styles.sheetItem)}
+              onClose={closeAndRestoreFocus}
+            />
           </div>
         </Modal>,
         document.body,

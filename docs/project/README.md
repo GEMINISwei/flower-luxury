@@ -30,3 +30,4 @@
 
 | foundation 的決定 | 專案的做法 | 理由寫在 |
 |---|---|---|
+| [`architecture.md`](../foundation/architecture.md) 的「瀏覽器不直接呼叫後端」 | 照片與 LINE Webhook 各開一個固定用途的入口 | [project 第 5 條](decisions.md#5-照片與-line-webhook-各有一個固定用途的對外入口) |
