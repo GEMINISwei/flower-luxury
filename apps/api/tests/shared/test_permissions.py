@@ -1,10 +1,25 @@
 import pytest
 
-from app.permissions import Permission
-from shared.auth.permissions import PermissionCatalog, PermissionSpec, has_permission
+from shared.auth.permissions import (
+    WILDCARD,
+    BasePermission,
+    PermissionCatalog,
+    PermissionSpec,
+    has_permission,
+)
 from shared.i18n import LangText
 
 TEXT = LangText(zh="x", en="x")
+
+
+class Permission(BasePermission):
+    """測試自己的權限, 不隨專案新增的權限變動。"""
+
+    ALL = WILDCARD
+    USERS_READ = "users:read"
+    USERS_WRITE = "users:write"
+    ROLES_READ = "roles:read"
+    ROLES_WRITE = "roles:write"
 
 
 def spec(value: Permission, *requires: Permission) -> PermissionSpec:

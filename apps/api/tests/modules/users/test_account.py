@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+from app.permissions import Permission
 from modules.users import router
 from shared.rate_limit import RateLimiter
 from tests.helpers import (
@@ -37,7 +38,7 @@ async def test_wrong_password_unknown_account_and_disabled_account_look_the_same
 async def test_me_lists_every_permission_for_the_super_admin(client):
     me = (await client.get("/api/users/me", headers=await admin_headers(client))).json()
     assert me["username"] == "admin"
-    assert me["permissions"] == ["*", "users:read", "users:write", "roles:read", "roles:write"]
+    assert me["permissions"] == [permission.value for permission in Permission]
 
 
 async def test_me_lists_the_roles_of_the_account(client):
