@@ -3,9 +3,11 @@
 import type { ModuleManifest, RouteArea } from "@/shared/module"
 import { canAccessRoute } from "@/shared/access/permissions"
 import { AUTH_MODULE } from "@/modules/auth/manifest"
+import { BRANDS_MODULE } from "@/modules/brands/manifest"
 import { ROLES_MODULE } from "@/modules/roles/manifest"
 import { SETTINGS_MODULE } from "@/modules/settings/manifest"
 import { USERS_MODULE } from "@/modules/users/manifest"
+import { VENDORS_MODULE } from "@/modules/vendors/manifest"
 
 /**
  * 前端唯一的模組啟用清單。底下的執行期陣列與型別聯集**全部**從這一份推導 —— 新增模組只要在
@@ -17,6 +19,8 @@ import { USERS_MODULE } from "@/modules/users/manifest"
  */
 const ENABLED_MODULES = [
   AUTH_MODULE,
+  BRANDS_MODULE,
+  VENDORS_MODULE,
   USERS_MODULE,
   ROLES_MODULE,
   SETTINGS_MODULE,

@@ -3,6 +3,7 @@ import base64
 import pytest
 from sqlalchemy import text
 
+from app.permissions import Permission
 from app.registry import ENABLED_MODULES
 from shared.db.session import engine
 from shared.platform import event_bus, unit_of_work
@@ -162,10 +163,7 @@ async def test_permission_options_are_grouped_and_translated(client):
         )
     ).json()["items"]
     assert [item["value"] for item in zh] == [
-        "users:read",
-        "users:write",
-        "roles:read",
-        "roles:write",
+        permission.value for permission in Permission if permission is not Permission.ALL
     ]
     assert zh[1]["requires"] == ["roles:read", "users:read"]
     assert (zh[0]["category"], en[0]["category"]) == ("使用者", "Users")

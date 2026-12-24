@@ -18,3 +18,9 @@ class Permission(BasePermission):
 
     ROLES_READ = "roles:read"
     ROLES_WRITE = "roles:write"
+
+    BRANDS_READ = "brands:read"
+    BRANDS_WRITE = "brands:write"
+
+    VENDORS_READ = "vendors:read"
+    VENDORS_WRITE = "vendors:write"

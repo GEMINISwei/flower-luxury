@@ -1,0 +1,12 @@
+/* 用 class 而不是第幾欄: 沒有修改權限時少了操作欄, 欄位的順序會變。 */
+.actions { flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-4); }
+  .list td { min-height: 0; width: auto; padding: 0 !important; border: 0; }
+  .list td.nameCell { grid-column: 1; grid-row: 1; text-align: left !important; font-size: var(--fs-base); font-weight: var(--fw-bold); }
+  .list td.nameCell::before, .list td.statusCell::before, .list td.actionsCell::before { display: none; }
+  .list td.statusCell { grid-column: 2; grid-row: 1; align-items: start; }
+  .list td.actionsCell { grid-column: 1 / -1; padding-top: var(--space-3) !important; border-top: var(--border-width-hairline) solid var(--color-border-subtle); }
+  .list td.actionsCell > div { width: 100%; justify-content: flex-end; }
+}

@@ -1,4 +1,4 @@
-import { Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react"
+import { Building2, Settings, ShieldCheck, Tag, Users, type LucideIcon } from "lucide-react"
 import type { NavIconKey } from "@/config/routes"
 
 /**
@@ -8,6 +8,8 @@ import type { NavIconKey } from "@/config/routes"
  * `Record<NavIconKey, …>` 是窮盡的: 代號打錯或留下已移除模組的條目都會**編譯失敗**。
  */
 export const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
+  brands: Tag,
+  vendors: Building2,
   users: Users,
   roles: ShieldCheck,
   settings: Settings,
