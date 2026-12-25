@@ -7,7 +7,7 @@ test.use({ storageState: SIGNED_OUT })
 test("登入成功後進入首頁，session cookie 為 httpOnly", async ({ page, context }) => {
   await login(page, admin)
 
-  await expect(page.getByText("請從左側選單選擇功能開始使用。")).toBeVisible()
+  await expect(page).toHaveURL("/products")
   const cookies = await context.cookies()
   const session = cookies.find((cookie) => cookie.name === "access_token")
   expect(session?.httpOnly).toBe(true)
@@ -37,5 +37,5 @@ test("登入時斷線會留在表單並顯示提示，恢復後可以直接再�
 
   await context.setOffline(false)
   await submit.click()
-  await expect(page.getByText("請從左側選單選擇功能開始使用。")).toBeVisible()
+  await expect(page).toHaveURL("/products")
 })

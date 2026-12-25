@@ -34,7 +34,8 @@ export async function login(page: Page, account: { username: string; password: s
   await page.getByRole("textbox", { name: "帳號" }).fill(account.username)
   await page.getByLabel("密碼", { exact: true }).fill(account.password)
   await page.getByRole("button", { name: "登入", exact: true }).click()
-  await expect(page).toHaveURL("/")
+  // 登入後停在哪一頁看這個帳號有哪些權限。
+  await expect(page).not.toHaveURL(/\/login/)
 }
 
 /** 用超管建立只有指定權限的角色與帳號, 回傳用那個帳號登入的頁面。權限寫成 [分類, 名稱]。 */
