@@ -46,6 +46,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Products
+         * @description 依建檔時間由新到舊。
+         */
+        get: operations["list_products_api_products_get"];
+        put?: never;
+        /** Create Product */
+        post: operations["create_product_api_products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggest
+         * @description 欄位在既有商品中用過、且包含關鍵字的值, 最多 10 筆。
+         */
+        get: operations["suggest_api_products_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Product */
+        get: operations["get_product_api_products__product_id__get"];
+        /**
+         * Update Product
+         * @description 已出售的商品不能修改。
+         */
+        put: operations["update_product_api_products__product_id__put"];
+        post?: never;
+        /**
+         * Delete Product
+         * @description 已出售的商品不能刪除。
+         */
+        delete: operations["delete_product_api_products__product_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get History
+         * @description 狀態變動的紀錄, 由新到舊。
+         */
+        get: operations["get_history_api_products__product_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/roles": {
         parameters: {
             query?: never;
@@ -418,6 +504,14 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * FieldSuggestions
+         * @description 欄位在既有商品中用過的值, 使用次數多的在前。
+         */
+        FieldSuggestions: {
+            /** Values */
+            values: string[];
+        };
         /** ItemList[BrandInfo] */
         ItemList_BrandInfo_: {
             /** Items */
@@ -432,6 +526,11 @@ export interface components {
         ItemList_RoleInfo_: {
             /** Items */
             items: components["schemas"]["RoleInfo"][];
+        };
+        /** ItemList[StatusHistoryInfo] */
+        ItemList_StatusHistoryInfo_: {
+            /** Items */
+            items: components["schemas"]["StatusHistoryInfo"][];
         };
         /** ItemList[VendorInfo] */
         ItemList_VendorInfo_: {
@@ -469,6 +568,17 @@ export interface components {
             roles: components["schemas"]["RoleRef"][];
             /** Username */
             username: string;
+        };
+        /** Page[ProductInfo] */
+        Page_ProductInfo_: {
+            /** Items */
+            items: components["schemas"]["ProductInfo"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Prev Cursor */
+            prev_cursor: string | null;
+            /** Total */
+            total: number;
         };
         /** Page[RoleInfo] */
         Page_RoleInfo_: {
@@ -509,7 +619,7 @@ export interface components {
          * @description 權限。`*` 是超級管理者, 只存在於系統角色。
          * @enum {string}
          */
-        Permission: "*" | "users:read" | "users:write" | "roles:read" | "roles:write" | "brands:read" | "brands:write" | "vendors:read" | "vendors:write";
+        Permission: "*" | "users:read" | "users:write" | "roles:read" | "roles:write" | "products:read" | "products:write" | "brands:read" | "brands:write" | "vendors:read" | "vendors:write";
         /**
          * PermissionOption
          * @description 一個可以指派給角色的權限。畫面依 `category` 分組, 組內顯示 `label`。
@@ -523,6 +633,83 @@ export interface components {
             requires: components["schemas"]["Permission"][];
             value: components["schemas"]["Permission"];
         };
+        /** @enum {string} */
+        ProductCategory: "鞋子" | "配飾" | "皮件" | "包包" | "帽子" | "衣服" | "其他";
+        /**
+         * ProductForm
+         * @description 商品可以由使用者填寫的欄位, 建檔與修改共用。`cost_price` 是新臺幣整數。
+         */
+        ProductForm: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            category: components["schemas"]["ProductCategory"];
+            /** Color */
+            color?: string | null;
+            /** Cost Price */
+            cost_price: number;
+            /** Internal Note */
+            internal_note?: string | null;
+            /** Model Name */
+            model_name?: string | null;
+            /** Name */
+            name: string;
+            /** Serial Number */
+            serial_number?: string | null;
+            /** Year */
+            year?: number | null;
+        };
+        /**
+         * ProductInfo
+         * @description 商品。`updated_at` 與 `updated_by` 在建檔之後沒有人改過時是空值。
+         */
+        ProductInfo: {
+            /** Brand */
+            brand: string;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            category: components["schemas"]["ProductCategory"];
+            /** Color */
+            color: string | null;
+            /** Cost Price */
+            cost_price: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Internal Note */
+            internal_note: string | null;
+            /** Model Name */
+            model_name: string | null;
+            /** Name */
+            name: string;
+            /** Serial Number */
+            serial_number: string | null;
+            /** Sku */
+            sku: string;
+            status: components["schemas"]["ProductStatus"];
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /** Year */
+            year: number | null;
+        };
+        /** @enum {string} */
+        ProductStatus: "not_acquired" | "sold";
         /** ProfileUpdate */
         ProfileUpdate: {
             /** Nickname */
@@ -576,6 +763,32 @@ export interface components {
             name: string;
             /** Permissions */
             permissions: components["schemas"]["Permission"][];
+        };
+        /**
+         * StatusHistoryInfo
+         * @description 一次狀態變動。`operator_name` 是當時的帳號名稱。
+         */
+        StatusHistoryInfo: {
+            /** Action */
+            action: string;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Changed By */
+            changed_by: string;
+            from_status: components["schemas"]["ProductStatus"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Operator Name */
+            operator_name: string;
+            /** Reason */
+            reason: string | null;
+            to_status: components["schemas"]["ProductStatus"];
         };
         /**
          * SystemInfo
@@ -799,6 +1012,236 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_products_api_products_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                brand_id?: string | null;
+                category?: components["schemas"]["ProductCategory"] | null;
+                status?: components["schemas"]["ProductStatus"] | null;
+                color?: string | null;
+                year?: number | null;
+                cursor?: string | null;
+                direction?: "next" | "prev";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProductInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_product_api_products_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    suggest_api_products_suggestions_get: {
+        parameters: {
+            query: {
+                field: "name" | "model_name" | "serial_number" | "color";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldSuggestions"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_product_api_products__product_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_product_api_products__product_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductInfo"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_product_api_products__product_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_history_api_products__product_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_StatusHistoryInfo_"];
                 };
             };
             /** @description Default Response */

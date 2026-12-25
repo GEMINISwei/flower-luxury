@@ -34,7 +34,39 @@ export async function login(page: Page, account: { username: string; password: s
   await page.getByRole("textbox", { name: "帳號" }).fill(account.username)
   await page.getByLabel("密碼", { exact: true }).fill(account.password)
   await page.getByRole("button", { name: "登入", exact: true }).click()
-  await expect(page).toHaveURL("/")
+  // 登入後停在哪一頁看這個帳號有哪些權限。
+  await expect(page).not.toHaveURL(/\/login/)
+}
+
+/** 用超管建立只有指定權限的角色與帳號, 回傳用那個帳號登入的頁面。權限寫成 [分類, 名稱]。 */
+export async function signInWith(
+  page: Page, browser: Browser, label: string, permissions: [string, string][],
+): Promise<Page> {
+  const roleName = `E2E ${label} ${randomUUID().slice(0, 8)}`
+  await page.goto("/admin/roles")
+  await page.getByRole("button", { name: "新增角色" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("名稱").fill(roleName)
+  await dialog.getByRole("button", { name: "建立", exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await page.getByRole("row").filter({ hasText: roleName })
+    .getByRole("button", { name: "操作選單" }).click()
+  await page.getByRole("menuitem", { name: "管理權限" }).click()
+  for (const [category, permission] of permissions) {
+    // 每個分類都有「查看」: 找同時有分類名稱與勾選框的最內層區塊。
+    await page.locator("div")
+      .filter({ has: page.getByText(category, { exact: true }) })
+      .filter({ has: page.getByRole("checkbox") })
+      .last().getByLabel(permission, { exact: true }).check()
+  }
+  await page.getByRole("button", { name: "儲存" }).click()
+  await expect(page).toHaveURL("/admin/roles")
+
+  const account = await createUser(browser, "role", roleName)
+  const context = await browser.newContext({ storageState: SIGNED_OUT })
+  const memberPage = await context.newPage()
+  await login(memberPage, account)
+  return memberPage
 }
 
 export async function logout(page: Page) {

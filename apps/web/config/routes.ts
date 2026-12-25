@@ -4,6 +4,7 @@ import type { ModuleManifest, RouteArea } from "@/shared/module"
 import { canAccessRoute } from "@/shared/access/permissions"
 import { AUTH_MODULE } from "@/modules/auth/manifest"
 import { BRANDS_MODULE } from "@/modules/brands/manifest"
+import { PRODUCTS_MODULE } from "@/modules/products/manifest"
 import { ROLES_MODULE } from "@/modules/roles/manifest"
 import { SETTINGS_MODULE } from "@/modules/settings/manifest"
 import { USERS_MODULE } from "@/modules/users/manifest"
@@ -19,6 +20,7 @@ import { VENDORS_MODULE } from "@/modules/vendors/manifest"
  */
 const ENABLED_MODULES = [
   AUTH_MODULE,
+  PRODUCTS_MODULE,
   BRANDS_MODULE,
   VENDORS_MODULE,
   USERS_MODULE,
