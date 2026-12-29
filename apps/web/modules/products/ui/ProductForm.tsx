@@ -10,8 +10,10 @@ import type { ProductCategory, ProductInfo } from "../types"
 import { productMessages } from "../i18n"
 import { CATEGORIES } from "../constants"
 import { validateProduct } from "../validation"
-import { createProduct, loadFieldSuggestions, updateProduct } from "../actions"
-import { availableProductBrands } from "../capabilities"
+import { createProduct, loadFieldSuggestions, updateProduct, uploadPhotos } from "../actions"
+import { saveProductWithPhotos } from "../creation"
+import { availableProductBrands, productFormCapabilities, selectProductPhotos } from "../capabilities"
+import NewProductPhotos from "./NewProductPhotos"
 import styles from "./catalog.module.css"
 
 type Values = {
@@ -68,12 +70,20 @@ export default function ProductForm({ product, brands, onSaved }: {
   const [errors, setErrors] = useState<Partial<Record<keyof Values, string>>>({})
   const [failure, setFailure] = useState("")
   const [message, setMessage] = useState("")
+  const [files, setFiles] = useState<File[]>([])
+  const [photoError, setPhotoError] = useState("")
+  const [createdId, setCreatedId] = useState<string | null>(null)
   const openedAt = useRef(product?.updated_at)
   useEffect(() => {
     // 等新資料到達才關閉編輯視窗, 讓下一個成交操作拿到已儲存的成本。
     if (message && product && product.updated_at !== openedAt.current) onSaved?.()
   }, [message, product, onSaved])
   const { isPending, submit, fieldError } = useActionSubmit()
+  const state = productFormCapabilities(Boolean(product), createdId, isPending)
+  function selectPhotos(incoming: File[]) {
+    const selection = selectProductPhotos(files, incoming, locale)
+    setFiles(selection.files); setPhotoError(selection.error ?? "")
+  }
   function set(field: keyof Values, value: string) {
     setValues((previous) => ({ ...previous, [field]: value })); setMessage("")
     setErrors((previous) => ({ ...previous, [field]: undefined }))
@@ -86,7 +96,8 @@ export default function ProductForm({ product, brands, onSaved }: {
       cost_price: Number(values.cost_price), year: values.year ? Number(values.year) : null }
     submit(async () => {
       if (product) return updateProduct(product.id, data)
-      const result = await createProduct(data)
+      const result = await saveProductWithPhotos({ files, productId: createdId,
+        save: () => createProduct(data), upload: uploadPhotos, onCreated: setCreatedId })
       if (result.ok) router.push(`/products/${result.data.id}`)
       return result
     }, { onSuccess: () => { setMessage(t("saved")); router.refresh() }, onError: setFailure })
@@ -96,23 +107,29 @@ export default function ProductForm({ product, brands, onSaved }: {
     onSubmit={(event) => { event.preventDefault(); save() }}>
     <section className={styles.formSection}>
     <h3>{t("basic")}</h3>
-    <BasicFields values={values} brands={availableBrands} disabled={isPending}
+    <BasicFields values={values} brands={availableBrands} disabled={state.fieldsDisabled}
       set={set} error={(field) => errors[field] ?? fieldError(field)} /></section>
     <section className={styles.formSection}>
     <h3>{t("pricing")}</h3>
     <TextInput label={t("cost_price")} value={values.cost_price} type="number"
-      browserSuggestions={false} required disabled={isPending} onChange={(value) => set("cost_price", value)}
+      browserSuggestions={false} required disabled={state.fieldsDisabled} onChange={(value) => set("cost_price", value)}
       error={errors.cost_price ?? fieldError("cost_price")} />
     <label className={styles.notes} htmlFor={noteId}>{t("internal_note")}
       <textarea id={noteId} aria-label={t("internal_note")} value={values.internal_note}
-        autoComplete="off" disabled={isPending}
+        autoComplete="off" disabled={state.fieldsDisabled}
         onChange={(event) => set("internal_note", event.target.value)} />
     </label></section>
+    {state.showPhotos && <NewProductPhotos files={files} disabled={!state.canSelectPhotos}
+      error={photoError} onSelect={selectPhotos} onRemove={(index) => {
+        setFiles((current) => current.filter((_, position) => position !== index)); setPhotoError("")
+      }} />}
+    {state.retryPhotos && <p role="status" className={styles.note}>{t("photosPending")}{" "}
+      <Link className={styles.link} href={`/products/${createdId}`}>{t("detail")}</Link></p>}
     {!availableBrands.length && <p className={styles.note}>{t("brandsHint")}{" "}
       <Link className={styles.link} href="/brands">{t("manageBrands")}</Link></p>}
     {failure && <p role="alert" className={styles.error}>{failure}</p>}
     {message && <p role="status">{message}</p>}
     <div><Button type="submit" disabled={isPending || !availableBrands.length}>
-      {isPending ? t("saving") : t("save")}</Button></div>
+      {isPending ? t("saving") : state.retryPhotos ? t("continuePhotos") : t("save")}</Button></div>
   </form>
 }

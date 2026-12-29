@@ -54,3 +54,41 @@ class ProductStatusHistory(Entity):
     #: 當時的帳號名稱, 之後改名或停用都不影響紀錄。
     operator_name: Mapped[str]
     changed_at: Mapped[datetime]
+
+
+class ProductPhoto(Entity):
+    __tablename__ = "product_photos"
+
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), index=True
+    )
+    #: 上傳時的檔案, 一個位元組都不改。早期的照片沒有保留原圖, 是空值。
+    original_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("uploaded_files.id"), unique=True
+    )
+    original_filename: Mapped[str | None]
+    original_media_type: Mapped[str | None]
+    #: 瀏覽用的大圖與各尺寸預覽。舊照片可能缺其中幾個, 第一次讀取時才產生。
+    display_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("uploaded_files.id"), unique=True
+    )
+    preview_128_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("uploaded_files.id"), unique=True
+    )
+    preview_320_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("uploaded_files.id"), unique=True
+    )
+    preview_640_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("uploaded_files.id"), unique=True
+    )
+    sort_order: Mapped[int]
+    uploaded_by: Mapped[str]
+
+    __table_args__ = (
+        CheckConstraint(
+            "(original_id IS NULL AND original_filename IS NULL AND original_media_type IS NULL)"
+            " OR (original_id IS NOT NULL AND original_filename IS NOT NULL"
+            " AND original_media_type IS NOT NULL)",
+            name="original_complete",
+        ),
+    )

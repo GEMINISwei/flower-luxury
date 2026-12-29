@@ -67,6 +67,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/products/photos/{photo_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Photo
+         * @description 上傳時的原始檔案與檔名。
+         */
+        get: operations["download_photo_api_products_photos__photo_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/photos/{photo_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Photo
+         * @description 瀏覽用的圖片 (WebP)。數字是正方形預覽的邊長, `full` 的長邊最多 2048 px。
+         */
+        get: operations["read_photo_api_products_photos__photo_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/products/suggestions": {
         parameters: {
             query?: never;
@@ -127,6 +167,64 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Photos */
+        get: operations["list_photos_api_products__product_id__photos_get"];
+        put?: never;
+        /**
+         * Upload Photos
+         * @description JPEG、PNG、WebP 或 HEIC, 一次合計最多 15 MiB。商品的第一張照片自動成為主圖。
+         */
+        post: operations["upload_photos_api_products__product_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/photos/main": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Main Photo */
+        put: operations["set_main_photo_api_products__product_id__photos_main_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Photo
+         * @description 刪除主圖時改用剩下的第一張。
+         */
+        delete: operations["delete_photo_api_products__product_id__photos__photo_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -448,6 +546,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_upload_photos_api_products__product_id__photos_post */
+        Body_upload_photos_api_products__product_id__photos_post: {
+            /** Files */
+            files: string[];
+        };
         /** BrandCreate */
         BrandCreate: {
             /** Name */
@@ -522,6 +625,11 @@ export interface components {
             /** Items */
             items: components["schemas"]["PermissionOption"][];
         };
+        /** ItemList[PhotoInfo] */
+        ItemList_PhotoInfo_: {
+            /** Items */
+            items: components["schemas"]["PhotoInfo"][];
+        };
         /** ItemList[RoleInfo] */
         ItemList_RoleInfo_: {
             /** Items */
@@ -549,6 +657,14 @@ export interface components {
             password: string;
             /** Username */
             username: string;
+        };
+        /** MainPhotoForm */
+        MainPhotoForm: {
+            /**
+             * Photo Id
+             * Format: uuid
+             */
+            photo_id: string;
         };
         /**
          * Me
@@ -633,6 +749,23 @@ export interface components {
             requires: components["schemas"]["Permission"][];
             value: components["schemas"]["Permission"];
         };
+        /**
+         * PhotoInfo
+         * @description 商品的一張照片。`has_original` 是假時只能瀏覽, 不能下載原圖。
+         */
+        PhotoInfo: {
+            /** Has Original */
+            has_original: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Main */
+            is_main: boolean;
+            /** Sort Order */
+            sort_order: number;
+        };
         /** @enum {string} */
         ProductCategory: "鞋子" | "配飾" | "皮件" | "包包" | "帽子" | "衣服" | "其他";
         /**
@@ -692,6 +825,8 @@ export interface components {
             id: string;
             /** Internal Note */
             internal_note: string | null;
+            /** Main Photo Id */
+            main_photo_id: string | null;
             /** Model Name */
             model_name: string | null;
             /** Name */
@@ -1097,6 +1232,66 @@ export interface operations {
             };
         };
     };
+    download_photo_api_products_photos__photo_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    read_photo_api_products_photos__photo_id__file_get: {
+        parameters: {
+            query?: {
+                size?: "128" | "320" | "640" | "full";
+            };
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     suggest_api_products_suggestions_get: {
         parameters: {
             query: {
@@ -1242,6 +1437,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemList_StatusHistoryInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_photos_api_products__product_id__photos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_PhotoInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    upload_photos_api_products__product_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_photos_api_products__product_id__photos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_PhotoInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_main_photo_api_products__product_id__photos_main_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MainPhotoForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_PhotoInfo_"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_photo_api_products__product_id__photos__photo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList_PhotoInfo_"];
                 };
             };
             /** @description Default Response */

@@ -54,6 +54,7 @@ async def _infos(products: list[Product]) -> list[ProductInfo]:
             cost_price=product.cost_price,
             internal_note=product.internal_note,
             status=product.status,
+            main_photo_id=product.main_photo_id,
             created_by=product.created_by,
             updated_by=product.updated_by,
             created_at=product.created_at,
@@ -67,7 +68,8 @@ async def _info(product: Product) -> ProductInfo:
     return (await _infos([product]))[0]
 
 
-async def _editable(product_id: uuid.UUID) -> Product:
+async def lock_editable(product_id: uuid.UUID) -> Product:
+    """鎖住要修改的商品; 已出售的不能改。"""
     product = found(await repository.lock(product_id), PRODUCT_NOT_FOUND)
     if product.status == "sold":
         raise PRODUCT_SOLD_LOCKED()
@@ -105,7 +107,7 @@ async def create_product(data: ProductForm, *, actor: Identity) -> ProductInfo:
 async def update_product(
     product_id: uuid.UUID, data: ProductForm, *, actor: Identity
 ) -> ProductInfo:
-    product = await _editable(product_id)
+    product = await lock_editable(product_id)
     await require_usable_brand(data.brand_id, current=product.brand_id)
     for field, value in data.model_dump().items():
         setattr(product, field, value)
@@ -115,7 +117,7 @@ async def update_product(
 
 
 async def delete_product(product_id: uuid.UUID, *, actor: Identity) -> None:
-    product = await _editable(product_id)
+    product = await lock_editable(product_id)
     product.deleted_at = product.updated_at = utc_now()
     product.updated_by = str(actor.id)
     await db().flush()

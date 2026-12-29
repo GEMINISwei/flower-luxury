@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 type ProductStatus = Literal["not_acquired", "sold"]
 type ProductCategory = Literal["鞋子", "配飾", "皮件", "包包", "帽子", "衣服", "其他"]
+type PhotoSize = Literal["128", "320", "640", "full"]
 type SuggestionField = Literal["name", "model_name", "serial_number", "color"]
 
 #: PostgreSQL integer 的上限。
@@ -55,6 +56,7 @@ class ProductInfo(BaseModel):
     cost_price: int
     internal_note: str | None
     status: ProductStatus
+    main_photo_id: uuid.UUID | None
     created_by: str
     updated_by: str | None
     created_at: datetime
@@ -80,3 +82,16 @@ class StatusHistoryInfo(BaseModel):
     changed_by: str
     operator_name: str
     changed_at: datetime
+
+
+class PhotoInfo(BaseModel):
+    """商品的一張照片。`has_original` 是假時只能瀏覽, 不能下載原圖。"""
+
+    id: uuid.UUID
+    is_main: bool
+    sort_order: int
+    has_original: bool
+
+
+class MainPhotoForm(BaseModel):
+    photo_id: uuid.UUID

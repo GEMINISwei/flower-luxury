@@ -25,6 +25,9 @@ dependencies = [
     "structlog==26.1.0",
     # 排程的 cron 運算式。
     "croniter==7.0.0",
+    # 商品照片: 轉檔與縮圖; pillow-heif 讀 iPhone 的 HEIC。
+    "pillow==13.0.0",
+    "pillow-heif==1.9.0",
 ]
 
 # dev group 用 `>=`: 不進正式環境; 實際版本由 uv.lock 固定 (一律 --frozen)。

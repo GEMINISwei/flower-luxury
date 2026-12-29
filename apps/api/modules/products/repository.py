@@ -7,7 +7,7 @@ from sqlalchemy import ColumnElement, func, or_, select
 from shared.db.pagination import PageParams, PageResult, paginate
 from shared.db.session import db
 
-from .model import Product, ProductStatusHistory
+from .model import Product, ProductPhoto, ProductStatusHistory
 from .schema import ProductFilters, SuggestionField
 
 SUGGESTION_LIMIT = 10
@@ -73,3 +73,34 @@ async def history(product_id: uuid.UUID) -> list[ProductStatusHistory]:
         .order_by(ProductStatusHistory.changed_at.desc(), ProductStatusHistory.id.desc())
     )
     return list((await db().scalars(statement)).all())
+
+
+async def photos_of(product_id: uuid.UUID) -> list[ProductPhoto]:
+    statement = (
+        select(ProductPhoto)
+        .where(ProductPhoto.product_id == product_id)
+        .order_by(ProductPhoto.sort_order, ProductPhoto.id)
+    )
+    return list((await db().scalars(statement)).all())
+
+
+async def photo_of(product_id: uuid.UUID, photo_id: uuid.UUID) -> ProductPhoto | None:
+    return await db().scalar(
+        select(ProductPhoto).where(
+            ProductPhoto.id == photo_id, ProductPhoto.product_id == product_id
+        )
+    )
+
+
+async def readable_photo(photo_id: uuid.UUID, *, lock: bool = False) -> ProductPhoto | None:
+    """已刪除商品的照片不能讀。`lock` 時重新讀取資料庫的值, 不用這個 session 先前載入的。"""
+    statement = (
+        select(ProductPhoto)
+        .join(Product, Product.id == ProductPhoto.product_id)
+        .where(ProductPhoto.id == photo_id, Product.deleted_at.is_(None))
+    )
+    if lock:
+        statement = statement.with_for_update(of=ProductPhoto).execution_options(
+            populate_existing=True
+        )
+    return await db().scalar(statement)
