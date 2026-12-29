@@ -25,10 +25,10 @@ export default function PhotoPicker({ disabled, onSelect, compact = false }: {
     <Button variant="outlined" disabled={disabled}
       icon={<Camera size={ICON_SIZE.sm} aria-hidden />} onClick={() => camera.current?.click()}>
       {t("takePhoto")}</Button>
-    <input ref={library} type="file" multiple hidden aria-label={t("upload")}
+    <input ref={library} type="file" multiple hidden autoComplete="off" aria-label={t("upload")}
       accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
       disabled={disabled} onChange={select} />
-    <input ref={camera} type="file" hidden aria-label={t("takePhoto")}
+    <input ref={camera} type="file" hidden autoComplete="off" aria-label={t("takePhoto")}
       accept="image/*" capture="environment" disabled={disabled} onChange={select} />
   </div>
 }
