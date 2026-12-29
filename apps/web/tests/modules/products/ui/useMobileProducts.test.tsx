@@ -10,6 +10,7 @@ vi.mock("@/modules/products/actions", () => ({ loadProductPage }))
 const first: ProductInfo = { id: "one", name: "Bag", brand_id: "brand", brand: "Brand",
   category: "包包", sku: "SKU-1", cost_price: 100, year: 2024, status: "not_acquired",
   model_name: null, serial_number: null, color: null, internal_note: null,
+  main_photo_id: null,
   created_by: "user", updated_by: null, created_at: "2026-10-22T00:00:00Z", updated_at: null }
 const meta = { nextCursor: "next", prevCursor: null, total: 2 }
 const filters = { keyword: "bag", status: "not_acquired" }
