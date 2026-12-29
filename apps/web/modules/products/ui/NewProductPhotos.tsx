@@ -1,11 +1,15 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { Button } from "@/shared/ui"
 import { useT } from "@/shared/i18n/context"
 import { productMessages } from "../i18n"
 import PhotoPicker from "./PhotoPicker"
 import styles from "./photo-picker.module.css"
+
+// 選好的檔案還沒有網址, 掛載後才換成瀏覽器產生的暫時網址; 在那之前是一個透明的點。
+const PENDING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 
 export default function NewProductPhotos({ files, disabled, error, onSelect, onRemove }: {
   files: File[]; disabled: boolean; error: string
@@ -40,8 +44,6 @@ function PhotoPreview({ file }: { file: File }) {
   if (failedFile === file) {
     return <div className={styles.previewFallback}>{t("previewUnavailable")}</div>
   }
-  // 暫存原檔由瀏覽器預覽, 尚未存在可供 Next Image 讀取的伺服器網址。
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={image} className={styles.preview} alt={file.name}
-    onError={() => setFailedFile(file)} />
+  return <Image ref={image} unoptimized width={160} height={160} src={PENDING}
+    className={styles.preview} alt={file.name} onError={() => setFailedFile(file)} />
 }
