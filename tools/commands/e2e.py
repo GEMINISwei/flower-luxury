@@ -123,9 +123,9 @@ def direct_playwright_imports(specs: dict[str, str]) -> list[str]:
     return sorted(found)
 
 
-#: 只放系統固定代碼的欄位: `create` 會剛好是 log 事件名稱的一部分。
+#: 只放系統固定代碼的欄位: `create` 會剛好是 log 事件名稱的一部分, 模組名稱會是網址的一部分。
 #: 使用者填得到的欄位不可以列進來。
-FIXED_CODE_COLUMNS = frozenset({"product_status_history.action"})
+FIXED_CODE_COLUMNS = frozenset({"product_status_history.action", "uploaded_files.module"})
 _ID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
