@@ -9,3 +9,4 @@ export type { ProductDetailPageProps } from "./detail-page.server"
 export { default as ProductHistoryPage,
   generateMetadata as generateProductHistoryMetadata } from "./history-page.server"
 export type { ProductHistoryPageProps } from "./history-page.server"
+export { getPhotoFile, getPhotoOriginal } from "./photo-file.server"

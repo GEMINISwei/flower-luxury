@@ -1044,6 +1044,20 @@ def test_leak_scan_allows_ids_and_fixed_codes_but_still_catches_user_input():
     ]
 
 
+def test_leak_scan_allows_the_module_of_an_uploaded_file_but_not_its_name():
+    values = {
+        "uploaded_files.module": ["products"],
+        "product_photos.original_filename": ["客戶王小姐.heic"],
+    }
+    log = "path=/api/products status=200\nevent=upload name=客戶王小姐.heic\n"
+
+    checked = e2e_command().without_ids_and_codes(values)
+
+    assert e2e_command().find_leaks(checked, {"api 的 log": log}) == [
+        ("product_photos.original_filename", "api 的 log", "event=upload name=客戶王小姐.heic"),
+    ]
+
+
 def test_container_writes_outside_volumes_are_reported():
     diffs = {"api": ["C /app", "A /app/report.csv", "C /tmp", "A /tmp/upload-1"]}
 

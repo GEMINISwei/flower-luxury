@@ -1,6 +1,23 @@
 {
   "components": {
     "schemas": {
+      "Body_upload_photos_api_products__product_id__photos_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_photos_api_products__product_id__photos_post",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "name": {
@@ -164,6 +181,22 @@
         "title": "ItemList[PermissionOption]",
         "type": "object"
       },
+      "ItemList_PhotoInfo_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoInfo"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ItemList[PhotoInfo]",
+        "type": "object"
+      },
       "ItemList_RoleInfo_": {
         "properties": {
           "items": {
@@ -240,6 +273,20 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "MainPhotoForm": {
+        "properties": {
+          "photo_id": {
+            "format": "uuid",
+            "title": "Photo Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo_id"
+        ],
+        "title": "MainPhotoForm",
         "type": "object"
       },
       "Me": {
@@ -501,6 +548,36 @@
         "title": "PermissionOption",
         "type": "object"
       },
+      "PhotoInfo": {
+        "description": "商品的一張照片。`has_original` 是假時只能瀏覽, 不能下載原圖。",
+        "properties": {
+          "has_original": {
+            "title": "Has Original",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_main": {
+            "title": "Is Main",
+            "type": "boolean"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "is_main",
+          "sort_order",
+          "has_original"
+        ],
+        "title": "PhotoInfo",
+        "type": "object"
+      },
       "ProductCategory": {
         "enum": [
           "鞋子",
@@ -657,6 +734,18 @@
             ],
             "title": "Internal Note"
           },
+          "main_photo_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Photo Id"
+          },
           "model_name": {
             "anyOf": [
               {
@@ -739,6 +828,7 @@
           "cost_price",
           "internal_note",
           "status",
+          "main_photo_id",
           "created_by",
           "updated_by",
           "created_at",
@@ -1645,6 +1735,106 @@
         ]
       }
     },
+    "/api/products/photos/{photo_id}/download": {
+      "get": {
+        "description": "上傳時的原始檔案與檔名。",
+        "operationId": "download_photo_api_products_photos__photo_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Photo",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/photos/{photo_id}/file": {
+      "get": {
+        "description": "瀏覽用的圖片 (WebP)。數字是正方形預覽的邊長, `full` 的長邊最多 2048 px。",
+        "operationId": "read_photo_api_products_photos__photo_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": "full",
+              "enum": [
+                "128",
+                "320",
+                "640",
+                "full"
+              ],
+              "title": "Size",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Photo",
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/products/suggestions": {
       "get": {
         "description": "欄位在既有商品中用過、且包含關鍵字的值, 最多 10 筆。",
@@ -1899,6 +2089,228 @@
           }
         ],
         "summary": "Get History",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/{product_id}/photos": {
+      "get": {
+        "operationId": "list_photos_api_products__product_id__photos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList_PhotoInfo_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Photos",
+        "tags": [
+          "products"
+        ]
+      },
+      "post": {
+        "description": "JPEG、PNG、WebP 或 HEIC, 一次合計最多 15 MiB。商品的第一張照片自動成為主圖。",
+        "operationId": "upload_photos_api_products__product_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photos_api_products__product_id__photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList_PhotoInfo_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Photos",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/{product_id}/photos/main": {
+      "put": {
+        "operationId": "set_main_photo_api_products__product_id__photos_main_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MainPhotoForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList_PhotoInfo_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Main Photo",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/products/{product_id}/photos/{photo_id}": {
+      "delete": {
+        "description": "刪除主圖時改用剩下的第一張。",
+        "operationId": "delete_photo_api_products__product_id__photos__photo_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList_PhotoInfo_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Photo",
         "tags": [
           "products"
         ]

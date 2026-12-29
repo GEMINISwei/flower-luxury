@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -13,6 +14,7 @@ import type { BrandInfo } from "@/modules/brands/public.client"
 import type { ProductInfo } from "../types"
 import { PRODUCTS_PAGE_LIMIT } from "../constants"
 import { productMessages } from "../i18n"
+import { photoUrl } from "../photos"
 import ProductFilters from "./ProductFilters"
 import { useMobileProducts } from "./useMobileProducts"
 import { useProductListState, useProductPosition } from "./useProductListState"
@@ -61,7 +63,10 @@ export default function ProductsView({
             <Link href={`/products/${product.id}`} className={styles.product}
               onClick={() => state.remember(product.id, mobile.products.length)}>
               <span className={styles.thumbnail}>
-                <ImageOff size={ICON_SIZE.md} aria-hidden />
+                {product.main_photo_id
+                  ? <Image unoptimized width={64} height={64}
+                    src={photoUrl(product.main_photo_id, "128")} alt="" />
+                  : <ImageOff size={ICON_SIZE.md} aria-hidden />}
               </span>
               <span className={styles.identity}><strong>{product.name}</strong>
                 <span className={styles.sku}>{product.sku}</span></span>

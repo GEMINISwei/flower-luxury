@@ -1,15 +1,19 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from app.permissions import Permission
 from shared.auth.identity import Identity, require
 from shared.db.pagination import ItemList, Page, PageParams
 
-from . import service
+from . import photos, service
 from .schema import (
     FieldSuggestions,
+    MainPhotoForm,
+    PhotoInfo,
+    PhotoSize,
     ProductFilters,
     ProductForm,
     ProductInfo,
@@ -21,6 +25,9 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 Reader = Annotated[Identity, Depends(require(Permission.PRODUCTS_READ))]
 Writer = Annotated[Identity, Depends(require(Permission.PRODUCTS_WRITE))]
+
+#: 照片要登入才能看: 不留在瀏覽器或中間的快取, 登出後就讀不到。
+_PRIVATE = {"Cache-Control": "private, no-store", "Vary": "Cookie"}
 
 
 class ProductQuery(PageParams, ProductFilters):
@@ -68,3 +75,47 @@ async def delete_product(product_id: uuid.UUID, actor: Writer) -> None:
 async def get_history(product_id: uuid.UUID, _: Reader) -> ItemList[StatusHistoryInfo]:
     """狀態變動的紀錄, 由新到舊。"""
     return await service.get_history(product_id)
+
+
+@router.get("/photos/{photo_id}/file", response_class=FileResponse)
+async def read_photo(photo_id: uuid.UUID, _: Reader, size: PhotoSize = "full") -> FileResponse:
+    """瀏覽用的圖片 (WebP)。數字是正方形預覽的邊長, `full` 的長邊最多 2048 px。"""
+    photo = await photos.read_photo(photo_id, size)
+    return FileResponse(photo.path, media_type=photo.media_type, headers=_PRIVATE)
+
+
+@router.get("/photos/{photo_id}/download", response_class=FileResponse)
+async def download_photo(photo_id: uuid.UUID, _: Reader) -> FileResponse:
+    """上傳時的原始檔案與檔名。"""
+    photo = await photos.read_original(photo_id)
+    return FileResponse(
+        photo.path, media_type=photo.media_type, filename=photo.filename, headers=_PRIVATE
+    )
+
+
+@router.get("/{product_id}/photos")
+async def list_photos(product_id: uuid.UUID, _: Reader) -> ItemList[PhotoInfo]:
+    return await photos.list_photos(product_id)
+
+
+@router.post("/{product_id}/photos", status_code=201)
+async def upload_photos(
+    product_id: uuid.UUID, files: list[UploadFile], actor: Writer
+) -> ItemList[PhotoInfo]:
+    """JPEG、PNG、WebP 或 HEIC, 一次合計最多 15 MiB。商品的第一張照片自動成為主圖。"""
+    return await photos.upload_photos(product_id, files, actor=actor)
+
+
+@router.put("/{product_id}/photos/main")
+async def set_main_photo(
+    product_id: uuid.UUID, data: MainPhotoForm, actor: Writer
+) -> ItemList[PhotoInfo]:
+    return await photos.set_main_photo(product_id, data.photo_id, actor=actor)
+
+
+@router.delete("/{product_id}/photos/{photo_id}")
+async def delete_photo(
+    product_id: uuid.UUID, photo_id: uuid.UUID, actor: Writer
+) -> ItemList[PhotoInfo]:
+    """刪除主圖時改用剩下的第一張。"""
+    return await photos.delete_photo(product_id, photo_id, actor=actor)

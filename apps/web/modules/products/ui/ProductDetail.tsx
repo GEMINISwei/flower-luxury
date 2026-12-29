@@ -7,24 +7,25 @@ import { FormPageShell, ICON_SIZE, Modal, Surface } from "@/shared/ui"
 import { useT } from "@/shared/i18n/context"
 import { formatDateTime } from "@/shared/i18n/date-time"
 import type { BrandInfo } from "@/modules/brands/public.client"
-import type { ProductInfo } from "../types"
+import type { PhotoInfo, ProductInfo } from "../types"
 import { productMessages } from "../i18n"
 import { productCapabilities } from "../capabilities"
 import ProductForm from "./ProductForm"
 import ProductOverview from "./ProductOverview"
+import PhotoPanel from "./PhotoPanel"
 import DeleteProductDialog from "./DeleteProductDialog"
 import { useProductReturnHref } from "./useProductListState"
 import styles from "./product-detail.module.css"
 
 export default function ProductDetail({
-  product, brands, canWrite,
+  product, photos, brands, canWrite,
 }: {
-  product: ProductInfo; brands: BrandInfo[]; canWrite: boolean
+  product: ProductInfo; photos: PhotoInfo[]; brands: BrandInfo[]; canWrite: boolean
 }) {
   const t = useT(productMessages)
   const router = useRouter()
   const backHref = useProductReturnHref(product.id)
-  const [action, setAction] = useState<"edit" | "delete" | null>(null)
+  const [action, setAction] = useState<"edit" | "delete" | "photos" | null>(null)
   const caps = productCapabilities(product.status, canWrite)
   const basic = [
     [t("model_name"), product.model_name], [t("serial_number"), product.serial_number],
@@ -44,7 +45,8 @@ export default function ProductDetail({
     ]}>
     <div className={styles.stack}>
       <section className={styles.summary}>
-        <ProductOverview product={product} />
+        <ProductOverview product={product} photos={photos} canWrite={canWrite}
+          onPhotos={() => setAction("photos")} />
         <Surface className={styles.infoCard}>
           <h3>{t("basicInfo")}</h3>
           <dl className={styles.details}>
@@ -58,6 +60,8 @@ export default function ProductDetail({
         </Surface>
       </section>
     </div>
+    {action === "photos" && <PhotoPanel id={product.id} name={product.name} photos={photos}
+      status={product.status} canWrite={canWrite} onClose={() => setAction(null)} />}
     {action === "edit" && caps.canEdit && <Modal title={t("edit")} open
       onOpenChange={(open) => { if (!open) setAction(null) }}>
       <ProductForm key={product.id} product={product} brands={brands}

@@ -1,3 +1,5 @@
+import type { Locale } from "@/shared/i18n/locale"
+import { validatePhotoBatch } from "./validation"
 import type { ProductStatus, StatusHistoryInfo } from "./types"
 
 /** 已出售的商品鎖定; 沒有修改權限的人什麼都不能改。後端守同一條規則。 */
@@ -42,4 +44,31 @@ export function appendProducts<T extends { id: string }>(current: T[], incoming:
     seen.add(product.id)
     return true
   })]
+}
+
+/** 主圖不能直接刪除: 先把別張設成主圖。 */
+export function photoCapabilities(status: ProductStatus, canWrite: boolean, isMain: boolean) {
+  const canChange = productCapabilities(status, canWrite).canEdit && !isMain
+  return { canSetMain: canChange, canDelete: canChange }
+}
+
+export function selectProductPhotos<T extends { size: number; name: string }>(
+  current: T[], incoming: T[], locale: Locale,
+): { files: T[]; error?: string } {
+  if (!incoming.length) return { files: current }
+  const files = [...current, ...incoming]
+  const error = validatePhotoBatch(files, locale)
+  return error ? { files: current, error } : { files }
+}
+
+/** 新增商品分兩步: 欄位先存, 照片再上傳。照片失敗時鎖住已存的欄位, 只能補傳。 */
+export function productFormCapabilities(
+  editing: boolean, createdId: string | null, pending: boolean,
+) {
+  return {
+    fieldsDisabled: pending || Boolean(createdId),
+    showPhotos: !editing,
+    canSelectPhotos: !editing && !pending,
+    retryPhotos: Boolean(createdId),
+  }
 }

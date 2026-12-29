@@ -88,7 +88,7 @@ _COMMON = {
 }
 
 
-async def _check_columns(item: TableCopy) -> None:
+async def check_columns(item: TableCopy) -> None:
     catalog = table(
         "columns",
         column("table_schema"),
@@ -112,7 +112,7 @@ async def _check_columns(item: TableCopy) -> None:
 
 
 async def _copy(item: TableCopy) -> int:
-    await _check_columns(item)
+    await check_columns(item)
     values = {
         **_COMMON,
         **{name: name for name in item.columns},
@@ -136,5 +136,8 @@ async def _copy(item: TableCopy) -> int:
 
 
 async def import_legacy() -> dict[str, int]:
-    """匯入全部資料表, 回傳每張資料表的筆數。只能匯入到還沒有業務資料的資料庫。"""
+    """匯入照片以外的資料表, 回傳每張資料表的筆數。只能匯入到還沒有業務資料的資料庫。
+
+    照片要連檔案一起搬, 由 `legacy_photos.import_legacy_photos()` 在同一個交易裡接著做。
+    """
     return {item.name: await _copy(item) for item in TABLES}
