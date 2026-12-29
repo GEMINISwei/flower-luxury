@@ -123,6 +123,21 @@ def direct_playwright_imports(specs: dict[str, str]) -> list[str]:
     return sorted(found)
 
 
+#: 只放系統固定代碼的欄位: `create` 會剛好是 log 事件名稱的一部分。
+#: 使用者填得到的欄位不可以列進來。
+FIXED_CODE_COLUMNS = frozenset({"product_status_history.action"})
+_ID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+
+
+def without_ids_and_codes(values: dict[str, list[str]]) -> dict[str, list[str]]:
+    """拿掉本來就可以進 log 的內容: 整個值就是一個 id 的 (`created_by`), 以及固定代碼的欄位。"""
+    return {
+        column: [item for item in items if not _ID.fullmatch(item)]
+        for column, items in values.items()
+        if column not in FIXED_CODE_COLUMNS
+    }
+
+
 def find_leaks(values: dict[str, list[str]], sources: dict[str, str]) -> list[tuple[str, str, str]]:
     leaks = []
     for label, items in values.items():
@@ -250,7 +265,7 @@ def container_writes(env: dict[str, str]) -> dict[str, list[str]]:
 def check_runtime_contracts(env: dict[str, str], before: dict[str, list[str]]) -> bool:
     values = {
         column: [value for value in items if value not in set(before.get(column, ()))]
-        for column, items in user_input(env).items()
+        for column, items in without_ids_and_codes(user_input(env)).items()
     }
     values["測試密碼"] = [env["E2E_ADMIN_PASSWORD"], "e2e-password-"]
     leaks = find_leaks(values, scanned_sources(env))

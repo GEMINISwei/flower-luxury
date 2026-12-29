@@ -228,7 +228,7 @@ async def test_seed_role_with_removed_permission_drops_only_that_value(client):
     async with engine().begin() as connection:
         await connection.execute(
             text(
-                "UPDATE roles SET permissions = array_append(permissions, 'products:read') "
+                "UPDATE roles SET permissions = array_append(permissions, 'removed:read') "
                 "WHERE name = 'viewer-role'"
             )
         )

@@ -1,6 +1,7 @@
 """brands 資料表的查詢。回傳 ORM 物件, 不做業務判斷。"""
 
 import uuid
+from collections.abc import Iterable
 
 from sqlalchemy import ColumnElement, false, or_, select
 
@@ -32,6 +33,16 @@ async def list_all(*, include_inactive: bool) -> list[tuple[Brand, bool]]:
 
 async def lock(brand_id: uuid.UUID) -> Brand | None:
     return await db().scalar(select(Brand).where(Brand.id == brand_id).with_for_update())
+
+
+async def lock_shared(brand_id: uuid.UUID) -> Brand | None:
+    """鎖到交易結束: 這段期間品牌不能被停用或刪除, 但不擋其他也要引用它的人。"""
+    return await db().scalar(select(Brand).where(Brand.id == brand_id).with_for_update(read=True))
+
+
+async def names(brand_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, str]:
+    rows = await db().execute(select(Brand.id, Brand.name).where(Brand.id.in_(set(brand_ids))))
+    return {brand_id: name for brand_id, name in rows}
 
 
 async def is_in_use(brand_id: uuid.UUID) -> bool:
