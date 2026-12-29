@@ -1023,6 +1023,27 @@ def test_leak_scan_ignores_short_values():
     assert e2e_command().find_leaks({"roles.name": ["en", "ok"]}, sources) == []
 
 
+def test_leak_scan_allows_ids_and_fixed_codes_but_still_catches_user_input():
+    account = "01a2ab01-5dae-77b9-b345-cd7351d31403"
+    values = {
+        "products.created_by": [account],
+        "product_status_history.action": ["create"],
+        "products.name": ["Classic Flap 手袋"],
+        # 使用者輸入的文字裡夾帶 id, 整段仍然是使用者輸入。
+        "products.internal_note": [f"客戶 {account}"],
+    }
+    log = f"event=user_created user_id={account}\n"
+    leaked = f"name=Classic Flap 手袋\nnote=客戶 {account}\n"
+
+    checked = e2e_command().without_ids_and_codes(values)
+
+    assert e2e_command().find_leaks(checked, {"api 的 log": log}) == []
+    assert e2e_command().find_leaks(checked, {"api 的 log": leaked}) == [
+        ("products.name", "api 的 log", "name=Classic Flap 手袋"),
+        ("products.internal_note", "api 的 log", f"note=客戶 {account}"),
+    ]
+
+
 def test_container_writes_outside_volumes_are_reported():
     diffs = {"api": ["C /app", "A /app/report.csv", "C /tmp", "A /tmp/upload-1"]}
 
